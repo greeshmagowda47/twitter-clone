@@ -1,11 +1,17 @@
-from flask import Flask
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 
-@app.route("/")
+tweets = []  # temporary storage, we'll use a database later
+
+@app.route("/", methods=["GET", "POST"])
 def home():
-    return "Hello, my Twitter clone is running!"
+    if request.method == "POST":
+        text = request.form["tweet"].strip()
+        if text and len(text) <= 280:
+            tweets.insert(0, text)
+        return redirect(url_for("home"))
+    return render_template("index.html", tweets=tweets)
 
 if __name__ == "__main__":
     app.run(debug=True)
-    
