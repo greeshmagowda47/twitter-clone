@@ -31,6 +31,15 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS follows (
+            follower_id INTEGER NOT NULL,
+            followed_id INTEGER NOT NULL,
+            PRIMARY KEY (follower_id, followed_id),
+            FOREIGN KEY (follower_id) REFERENCES users (id),
+            FOREIGN KEY (followed_id) REFERENCES users (id)
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -124,8 +133,69 @@ def profile(username):
         WHERE users.id = ?
         ORDER BY tweets.id DESC
     """, (user["id"],)).fetchall()
+    followers = conn.execute(
+        "SELECT COUNT(*) FROM follows WHERE followed_id = ?", (user["id"],)
+    ).fetchone()[0]
+    following = conn.execute(
+        "SELECT COUNT(*) FROM follows WHERE follower_id = ?", (user["id"],)
+    ).fetchone()[0]
+    is_following = False
+    if "user_id" in session:
+        row = conn.execute(
+            "SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?",
+            (session["user_id"], user["id"]),
+        ).fetchone()
+        is_following = row is not None
     conn.close()
-    return render_template("profile.html", profile_user=user, tweets=tweets)
+    return render_template(
+        "profile.html",
+        profile_user=user,
+        tweets=tweets,
+        followers=followers,
+        following=following,
+        is_following=is_following,
+    )
+
+
+@app.route("/follow/<username>", methods=["POST"])
+def follow(username):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    conn = get_db()
+    user = conn.execute(
+        "SELECT id FROM users WHERE username = ?", (username,)
+    ).fetchone()
+    if user is None:
+        conn.close()
+        abort(404)
+    if user["id"] != session["user_id"]:
+        conn.execute(
+            "INSERT OR IGNORE INTO follows (follower_id, followed_id) VALUES (?, ?)",
+            (session["user_id"], user["id"]),
+        )
+        conn.commit()
+    conn.close()
+    return redirect(url_for("profile", username=username))
+
+
+@app.route("/unfollow/<username>", methods=["POST"])
+def unfollow(username):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    conn = get_db()
+    user = conn.execute(
+        "SELECT id FROM users WHERE username = ?", (username,)
+    ).fetchone()
+    if user is None:
+        conn.close()
+        abort(404)
+    conn.execute(
+        "DELETE FROM follows WHERE follower_id = ? AND followed_id = ?",
+        (session["user_id"], user["id"]),
+    )
+    conn.commit()
+    conn.close()
+    return redirect(url_for("profile", username=username))
 
 
 if __name__ == "__main__":

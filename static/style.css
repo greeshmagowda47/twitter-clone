@@ -11,3 +11,4 @@ button { background: #1da1f2; color: white; border: none; padding: 10px 20px; bo
 .error { color: #e0245e; }
 .tweet a { color: #14171a; text-decoration: none; }
 .tweet a:hover { text-decoration: underline; }
+button.secondary { background: white; color: #1da1f2; border: 1px solid #1da1f2; }

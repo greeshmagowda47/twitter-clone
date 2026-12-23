@@ -24,7 +24,19 @@
     {% for t in tweets %}
       <div class="tweet">
         <strong>@{{ t["username"] }}</strong>
-        <p>{{ t["text"] }}</p>
+            <p>Tweets: {{ tweets|length }} · Followers: {{ followers }} · Following: {{ following }}</p>
+
+    {% if session.get("user_id") and session["user_id"] != profile_user["id"] %}
+      {% if is_following %}
+        <form method="POST" action="{{ url_for('unfollow', username=profile_user['username']) }}">
+          <button type="submit" class="secondary">Unfollow</button>
+        </form>
+      {% else %}
+        <form method="POST" action="{{ url_for('follow', username=profile_user['username']) }}">
+          <button type="submit">Follow</button>
+        </form>
+      {% endif %}
+    {% endif %}
       </div>
     {% else %}
       <p>No tweets yet.</p>
