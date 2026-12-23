@@ -9,3 +9,5 @@ button { background: #1da1f2; color: white; border: none; padding: 10px 20px; bo
 .tweet { background: white; border: 1px solid #e1e8ed; border-radius: 8px; padding: 12px; margin-top: 12px; }
 .tweet p { margin: 6px 0 0; }
 .error { color: #e0245e; }
+.tweet a { color: #14171a; text-decoration: none; }
+.tweet a:hover { text-decoration: underline; }

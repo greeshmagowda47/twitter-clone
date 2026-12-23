@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -107,6 +107,25 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("home"))
+
+
+@app.route("/user/<username>")
+def profile(username):
+    conn = get_db()
+    user = conn.execute(
+        "SELECT * FROM users WHERE username = ?", (username,)
+    ).fetchone()
+    if user is None:
+        conn.close()
+        abort(404)
+    tweets = conn.execute("""
+        SELECT tweets.text, tweets.created_at, users.username
+        FROM tweets JOIN users ON tweets.user_id = users.id
+        WHERE users.id = ?
+        ORDER BY tweets.id DESC
+    """, (user["id"],)).fetchall()
+    conn.close()
+    return render_template("profile.html", profile_user=user, tweets=tweets)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@
       <h1>Home</h1>
       <div>
         {% if session.get("username") %}
-          <span>@{{ session["username"] }}</span>
+                    <a href="{{ url_for('profile', username=session['username']) }}">@{{ session["username"] }}</a>
           <a href="{{ url_for('logout') }}">Log out</a>
         {% else %}
           <a href="{{ url_for('login') }}">Log in</a>
@@ -31,7 +31,7 @@
 
     {% for t in tweets %}
       <div class="tweet">
-        <strong>@{{ t["username"] }}</strong>
+                <strong><a href="{{ url_for('profile', username=t['username']) }}">@{{ t["username"] }}</a></strong>
         <p>{{ t["text"] }}</p>
       </div>
     {% else %}

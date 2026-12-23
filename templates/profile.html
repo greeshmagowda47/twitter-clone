@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>@{{ profile_user["username"] }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>@{{ profile_user["username"] }}</h1>
+      <div>
+        <a href="{{ url_for('home') }}">Home</a>
+        {% if session.get("username") %}
+          <a href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <p>{{ tweets|length }} tweets</p>
+
+    {% for t in tweets %}
+      <div class="tweet">
+        <strong>@{{ t["username"] }}</strong>
+        <p>{{ t["text"] }}</p>
+      </div>
+    {% else %}
+      <p>No tweets yet.</p>
+    {% endfor %}
+  </div>
+</body>
+</html>
