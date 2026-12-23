@@ -1,0 +1,11 @@
+body { font-family: Arial, sans-serif; background: #f5f8fa; margin: 0; }
+.container { max-width: 600px; margin: 30px auto; padding: 0 15px; }
+h1 { color: #1da1f2; }
+.topbar { display: flex; justify-content: space-between; align-items: center; }
+.topbar a { color: #1da1f2; margin-left: 10px; text-decoration: none; }
+textarea, input { width: 100%; padding: 10px; border: 1px solid #ccd6dd; border-radius: 8px; box-sizing: border-box; font-size: 16px; margin-bottom: 8px; }
+textarea { height: 80px; resize: none; }
+button { background: #1da1f2; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-size: 16px; cursor: pointer; }
+.tweet { background: white; border: 1px solid #e1e8ed; border-radius: 8px; padding: 12px; margin-top: 12px; }
+.tweet p { margin: 6px 0 0; }
+.error { color: #e0245e; }
