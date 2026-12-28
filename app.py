@@ -40,6 +40,15 @@ def init_db():
             FOREIGN KEY (followed_id) REFERENCES users (id)
         )
     """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS likes (
+            user_id INTEGER NOT NULL,
+            tweet_id INTEGER NOT NULL,
+            PRIMARY KEY (user_id, tweet_id),
+            FOREIGN KEY (user_id) REFERENCES users (id),
+            FOREIGN KEY (tweet_id) REFERENCES tweets (id)
+        )
+    """)
     conn.commit()
     conn.close()
 
@@ -60,13 +69,39 @@ def home():
             conn.commit()
         conn.close()
         return redirect(url_for("home"))
-    tweets = conn.execute("""
-        SELECT tweets.text, tweets.created_at, users.username
-        FROM tweets JOIN users ON tweets.user_id = users.id
-        ORDER BY tweets.id DESC
-    """).fetchall()
+
+    me = session.get("user_id", 0)
+    tab = request.args.get("tab", "following")
+    if "user_id" in session and tab != "all":
+        feed = "following"
+        tweets = conn.execute("""
+            SELECT tweets.id, tweets.text, tweets.created_at, users.username,
+                   (SELECT COUNT(*) FROM likes
+                    WHERE likes.tweet_id = tweets.id) AS like_count,
+                   EXISTS (SELECT 1 FROM likes
+                           WHERE likes.tweet_id = tweets.id
+                             AND likes.user_id = ?) AS liked
+            FROM tweets JOIN users ON tweets.user_id = users.id
+            WHERE tweets.user_id = ?
+               OR tweets.user_id IN (
+                    SELECT followed_id FROM follows WHERE follower_id = ?
+               )
+            ORDER BY tweets.id DESC
+        """, (me, me, me)).fetchall()
+    else:
+        feed = "all"
+        tweets = conn.execute("""
+            SELECT tweets.id, tweets.text, tweets.created_at, users.username,
+                   (SELECT COUNT(*) FROM likes
+                    WHERE likes.tweet_id = tweets.id) AS like_count,
+                   EXISTS (SELECT 1 FROM likes
+                           WHERE likes.tweet_id = tweets.id
+                             AND likes.user_id = ?) AS liked
+            FROM tweets JOIN users ON tweets.user_id = users.id
+            ORDER BY tweets.id DESC
+        """, (me,)).fetchall()
     conn.close()
-    return render_template("index.html", tweets=tweets)
+    return render_template("index.html", tweets=tweets, feed=feed)
 
 
 @app.route("/signup", methods=["GET", "POST"])
@@ -127,12 +162,18 @@ def profile(username):
     if user is None:
         conn.close()
         abort(404)
+    me = session.get("user_id", 0)
     tweets = conn.execute("""
-        SELECT tweets.text, tweets.created_at, users.username
+        SELECT tweets.id, tweets.text, tweets.created_at, users.username,
+               (SELECT COUNT(*) FROM likes
+                WHERE likes.tweet_id = tweets.id) AS like_count,
+               EXISTS (SELECT 1 FROM likes
+                       WHERE likes.tweet_id = tweets.id
+                         AND likes.user_id = ?) AS liked
         FROM tweets JOIN users ON tweets.user_id = users.id
         WHERE users.id = ?
         ORDER BY tweets.id DESC
-    """, (user["id"],)).fetchall()
+    """, (me, user["id"])).fetchall()
     followers = conn.execute(
         "SELECT COUNT(*) FROM follows WHERE followed_id = ?", (user["id"],)
     ).fetchone()[0]
@@ -196,6 +237,36 @@ def unfollow(username):
     conn.commit()
     conn.close()
     return redirect(url_for("profile", username=username))
+
+
+@app.route("/like/<int:tweet_id>", methods=["POST"])
+def like(tweet_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+    conn = get_db()
+    tweet = conn.execute(
+        "SELECT id FROM tweets WHERE id = ?", (tweet_id,)
+    ).fetchone()
+    if tweet is None:
+        conn.close()
+        abort(404)
+    existing = conn.execute(
+        "SELECT 1 FROM likes WHERE user_id = ? AND tweet_id = ?",
+        (session["user_id"], tweet_id),
+    ).fetchone()
+    if existing:
+        conn.execute(
+            "DELETE FROM likes WHERE user_id = ? AND tweet_id = ?",
+            (session["user_id"], tweet_id),
+        )
+    else:
+        conn.execute(
+            "INSERT INTO likes (user_id, tweet_id) VALUES (?, ?)",
+            (session["user_id"], tweet_id),
+        )
+    conn.commit()
+    conn.close()
+    return redirect(request.referrer or url_for("home"))
 
 
 if __name__ == "__main__":

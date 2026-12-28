@@ -19,12 +19,7 @@
       </div>
     </div>
 
-    <p>{{ tweets|length }} tweets</p>
-
-    {% for t in tweets %}
-      <div class="tweet">
-        <strong>@{{ t["username"] }}</strong>
-            <p>Tweets: {{ tweets|length }} · Followers: {{ followers }} · Following: {{ following }}</p>
+    <p>Tweets: {{ tweets|length }} · Followers: {{ followers }} · Following: {{ following }}</p>
 
     {% if session.get("user_id") and session["user_id"] != profile_user["id"] %}
       {% if is_following %}
@@ -37,6 +32,22 @@
         </form>
       {% endif %}
     {% endif %}
+
+    {% for t in tweets %}
+      <div class="tweet">
+        <strong>@{{ t["username"] }}</strong>
+        <p>{{ t["text"] }}</p>
+        <div class="actions">
+          {% if session.get("user_id") %}
+            <form method="POST" action="{{ url_for('like', tweet_id=t['id']) }}">
+              <button type="submit" class="like-btn {{ 'liked' if t['liked'] else '' }}">
+                {{ '❤️' if t['liked'] else '🤍' }} {{ t["like_count"] }}
+              </button>
+            </form>
+          {% else %}
+            <span class="like-count">🤍 {{ t["like_count"] }}</span>
+          {% endif %}
+        </div>
       </div>
     {% else %}
       <p>No tweets yet.</p>

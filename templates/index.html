@@ -11,7 +11,7 @@
       <h1>Home</h1>
       <div>
         {% if session.get("username") %}
-                    <a href="{{ url_for('profile', username=session['username']) }}">@{{ session["username"] }}</a>
+          <a href="{{ url_for('profile', username=session['username']) }}">@{{ session["username"] }}</a>
           <a href="{{ url_for('logout') }}">Log out</a>
         {% else %}
           <a href="{{ url_for('login') }}">Log in</a>
@@ -25,17 +25,37 @@
         <textarea name="tweet" maxlength="280" placeholder="What's happening?" required></textarea>
         <button type="submit">Tweet</button>
       </form>
+
+      <div class="tabs">
+        <a href="{{ url_for('home') }}" class="{{ 'active' if feed == 'following' else '' }}">Following</a>
+        <a href="{{ url_for('home', tab='all') }}" class="{{ 'active' if feed == 'all' else '' }}">Everyone</a>
+      </div>
     {% else %}
       <p>Log in to post a tweet.</p>
     {% endif %}
 
     {% for t in tweets %}
       <div class="tweet">
-                <strong><a href="{{ url_for('profile', username=t['username']) }}">@{{ t["username"] }}</a></strong>
+        <strong><a href="{{ url_for('profile', username=t['username']) }}">@{{ t["username"] }}</a></strong>
         <p>{{ t["text"] }}</p>
+        <div class="actions">
+          {% if session.get("user_id") %}
+            <form method="POST" action="{{ url_for('like', tweet_id=t['id']) }}">
+              <button type="submit" class="like-btn {{ 'liked' if t['liked'] else '' }}">
+                {{ '❤️' if t['liked'] else '🤍' }} {{ t["like_count"] }}
+              </button>
+            </form>
+          {% else %}
+            <span class="like-count">🤍 {{ t["like_count"] }}</span>
+          {% endif %}
+        </div>
       </div>
     {% else %}
-      <p>No tweets yet. Post the first one!</p>
+      {% if feed == "following" %}
+        <p>Nothing here yet. Post a tweet or follow someone!</p>
+      {% else %}
+        <p>No tweets yet. Post the first one!</p>
+      {% endif %}
     {% endfor %}
   </div>
 </body>

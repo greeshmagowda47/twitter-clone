@@ -12,3 +12,11 @@ button { background: #1da1f2; color: white; border: none; padding: 10px 20px; bo
 .tweet a { color: #14171a; text-decoration: none; }
 .tweet a:hover { text-decoration: underline; }
 button.secondary { background: white; color: #1da1f2; border: 1px solid #1da1f2; }
+.tabs { display: flex; gap: 20px; border-bottom: 1px solid #e1e8ed; margin-top: 16px; }
+.tabs a { padding: 10px 4px; color: #657786; text-decoration: none; margin-left: 0; }
+.tabs a.active { color: #1da1f2; border-bottom: 3px solid #1da1f2; font-weight: bold; }
+.actions { margin-top: 8px; }
+.like-btn { background: none; color: #657786; border: none; padding: 4px 10px; font-size: 15px; border-radius: 16px; cursor: pointer; }
+.like-btn:hover { background: #fce8ef; }
+.like-btn.liked { color: #e0245e; }
+.like-count { color: #657786; font-size: 15px; }
