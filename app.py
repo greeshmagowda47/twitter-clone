@@ -1,10 +1,11 @@
+import os
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "change-this-to-any-long-random-text"
-DATABASE = "database.db"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-secret-key")
+DATABASE = os.environ.get("DATABASE_PATH", "database.db")
 
 
 def get_db():
@@ -270,5 +271,4 @@ def like(tweet_id):
 
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
