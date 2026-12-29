@@ -54,6 +54,9 @@ def init_db():
     conn.close()
 
 
+init_db()
+
+
 @app.route("/", methods=["GET", "POST"])
 def home():
     conn = get_db()
